@@ -3,8 +3,7 @@ import streamlit as st
 import torch
 from transformers import AutoTokenizer, AutoModelForCausalLM
 
-# ---------------- PAGE CONFIG ----------------
-
+# PAGE CONFIG
 st.set_page_config(
     page_title="Customer Support AI",
     page_icon="💬",
@@ -13,19 +12,16 @@ st.set_page_config(
 
 MODEL_ID = "itsfareed120/distilgpt2-customer-service"
 
-# ---------------- CUSTOM CSS ----------------
-
+# CUSTOM CSS
 st.markdown("""
 <style>
 .stApp {
     background: #f7f8fa;
 }
-
 .main .block-container {
     max-width: 850px;
     padding-top: 2rem;
 }
-
 .header {
     background: #172554;
     padding: 28px;
@@ -33,41 +29,33 @@ st.markdown("""
     color: white;
     margin-bottom: 25px;
 }
-
 .header h1 {
     color: white;
     font-size: 30px;
     margin-bottom: 8px;
 }
-
 .header p {
     color: #cbd5e1;
     margin: 0;
     font-size: 15px;
 }
-
 .stChatMessage {
     border-radius: 12px;
 }
-
 footer {
     visibility: hidden;
 }
 </style>
 """, unsafe_allow_html=True)
 
-# ---------------- SESSION STATE ----------------
-
+# SESSION STATE
 if "messages" not in st.session_state:
     st.session_state.messages = []
 
-# ---------------- LOAD MODEL ----------------
-
+# LOAD MODEL
 @st.cache_resource
 def load_model():
-
     tokenizer = AutoTokenizer.from_pretrained(MODEL_ID)
-
     model = AutoModelForCausalLM.from_pretrained(MODEL_ID)
 
     device = torch.device(
@@ -79,10 +67,8 @@ def load_model():
 
     return tokenizer, model, device
 
-# ---------------- GENERATE RESPONSE ----------------
-
+# GENERATE RESPONSE
 def generate_response(question, tokenizer, model, device):
-
     prompt = (
         "<|system|>\n"
         "You are a helpful customer support assistant. "
@@ -100,7 +86,6 @@ def generate_response(question, tokenizer, model, device):
     ).to(device)
 
     with torch.no_grad():
-
         outputs = model.generate(
             **inputs,
             max_new_tokens=120,
@@ -126,8 +111,7 @@ def generate_response(question, tokenizer, model, device):
         "Please try again."
     )
 
-# ---------------- HEADER ----------------
-
+# HEADER
 st.markdown("""
 <div class="header">
     <h1>Customer Support Assistant</h1>
@@ -135,18 +119,13 @@ st.markdown("""
 </div>
 """, unsafe_allow_html=True)
 
-# ---------------- SIDEBAR ----------------
-
+# SIDEBAR
 with st.sidebar:
-
     st.title("Customer Support AI")
-
     st.write("Fine-tuned DistilGPT2 Transformer")
-
     st.divider()
 
     st.markdown("**About this application**")
-
     st.write(
         "An AI-powered assistant designed to "
         "answer customer support questions."
@@ -157,27 +136,21 @@ with st.sidebar:
         st.rerun()
 
     st.divider()
-
     st.caption("Powered by Hugging Face and Streamlit")
 
-# ---------------- MODEL INITIALIZATION ----------------
-
+# MODEL INITIALIZATION
 try:
-
     with st.spinner("Loading AI assistant..."):
-
         tokenizer, model, device = load_model()
 
     st.caption(f"Model ready • Running on {device}")
 
 except Exception as e:
-
     st.error("Unable to load the AI model.")
     st.error(str(e))
     st.stop()
 
-# ---------------- CHAT INTERFACE ----------------
-
+# CHAT INTERFACE
 st.subheader("How can we help you?")
 
 st.write(
@@ -185,17 +158,13 @@ st.write(
     "subscriptions or other customer support topics."
 )
 
-# Display previous messages
-
+# DISPLAY CHAT HISTORY
 for message in st.session_state.messages:
-
     with st.chat_message(message["role"]):
         st.markdown(message["content"])
 
-# ---------------- USER INPUT ----------------
-
+# USER INPUT
 if question := st.chat_input("Type your question here..."):
-
     st.session_state.messages.append({
         "role": "user",
         "content": question
@@ -205,23 +174,21 @@ if question := st.chat_input("Type your question here..."):
         st.markdown(question)
 
     with st.chat_message("assistant"):
-
         with st.spinner("Preparing your response..."):
-
             try:
-
                 response = generate_response(
                     question,
                     tokenizer,
                     model,
                     device
                 )
-
                 st.markdown(response)
 
             except Exception as e:
-
-                response = "Sorry, something went wrong while generating the response."
+                response = (
+                    "Sorry, something went wrong while "
+                    "generating the response."
+                )
                 st.error(response)
                 st.error(str(e))
 
@@ -229,4 +196,3 @@ if question := st.chat_input("Type your question here..."):
         "role": "assistant",
         "content": response
     })
-```
